@@ -15,19 +15,236 @@
     });
   }
 
-  // Login popover toggle
-  const loginBtn = document.getElementById('loginBtn');
-  const loginPopover = document.getElementById('loginPopover');
-  if (loginBtn && loginPopover) {
-    loginBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const open = loginPopover.classList.toggle('open');
-      loginBtn.setAttribute('aria-expanded', String(open));
+  // Demo Login modal
+  const loginModal = document.getElementById('loginModal');
+  const loginModalClose = document.getElementById('loginModalClose');
+  const demoLoginForm = document.getElementById('demoLoginForm');
+  const demoLoginEmail = document.getElementById('demoLoginEmail');
+  const demoLoginError = document.getElementById('demoLoginError');
+  const demoLoginSubmit = document.getElementById('demoLoginSubmit');
+  const demoQuickBtn = document.getElementById('demoQuickBtn');
+  const loginModalContactLink = document.getElementById('loginModalContactLink');
+
+  if (loginModal) {
+    let lastFocusedTrigger = null;
+
+    const getDashboardUrl = () =>
+      window.location.protocol === 'file:' ? 'dashboard/index.html' : '/dashboard/';
+
+    const openLoginModal = (trigger) => {
+      const activePromo = document.getElementById('promoModal');
+      if (activePromo && activePromo.classList.contains('open')) {
+        activePromo.classList.remove('open');
+        activePromo.setAttribute('aria-hidden', 'true');
+      }
+      lastFocusedTrigger = trigger || document.activeElement;
+      if (mobileMenu && mobileMenu.classList.contains('open')) {
+        mobileMenu.classList.remove('open');
+        if (mobileBtn) mobileBtn.setAttribute('aria-expanded', 'false');
+      }
+      if (demoLoginError) demoLoginError.textContent = '';
+      if (demoLoginSubmit) {
+        demoLoginSubmit.disabled = false;
+        demoLoginSubmit.textContent = 'Sign in to dashboard →';
+      }
+      loginModal.classList.add('open');
+      loginModal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open');
+      if (demoLoginEmail) {
+        demoLoginEmail.focus();
+        demoLoginEmail.select();
+      }
+    };
+
+    const closeLoginModal = (restoreFocus = true) => {
+      if (!loginModal.classList.contains('open')) return;
+      loginModal.classList.remove('open');
+      loginModal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('modal-open');
+      if (restoreFocus && lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function') {
+        lastFocusedTrigger.focus();
+      }
+    };
+
+    const enterDemoDashboard = (email) => {
+      try {
+        window.sessionStorage.setItem('nutrifyi_demo_email', email);
+      } catch (err) {
+        // Ignore storage errors in restricted browsing modes
+      }
+      if (demoLoginSubmit) {
+        demoLoginSubmit.disabled = true;
+        demoLoginSubmit.textContent = 'Opening dashboard…';
+      }
+      window.location.href = getDashboardUrl();
+    };
+
+    document.querySelectorAll('[data-open-login]').forEach((trigger) => {
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        openLoginModal(trigger);
+      });
     });
-    document.addEventListener('click', (e) => {
-      if (loginPopover.classList.contains('open') && !e.target.closest('.nav-right')) {
-        loginPopover.classList.remove('open');
-        loginBtn.setAttribute('aria-expanded', 'false');
+
+    if (loginModalClose) {
+      loginModalClose.addEventListener('click', () => closeLoginModal(true));
+    }
+
+    loginModal.addEventListener('click', (e) => {
+      if (e.target === loginModal) closeLoginModal(true);
+    });
+
+    if (loginModalContactLink) {
+      loginModalContactLink.addEventListener('click', () => closeLoginModal(false));
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (!loginModal.classList.contains('open')) return;
+      if (e.key === 'Escape') {
+        closeLoginModal(true);
+        return;
+      }
+      if (e.key === 'Tab') {
+        const focusable = loginModal.querySelectorAll(
+          'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    if (demoLoginForm && demoLoginEmail) {
+      demoLoginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const value = demoLoginEmail.value.trim();
+        if (!value || !demoLoginEmail.checkValidity()) {
+          if (demoLoginError) {
+            demoLoginError.textContent = 'Please enter a valid email address, or use the one-click demo below.';
+          }
+          demoLoginEmail.focus();
+          return;
+        }
+        if (demoLoginError) demoLoginError.textContent = '';
+        enterDemoDashboard(value);
+      });
+    }
+
+    if (demoQuickBtn) {
+      demoQuickBtn.addEventListener('click', () => {
+        if (demoLoginEmail) demoLoginEmail.value = 'sarah.miller@nutrifyi.co.za';
+        enterDemoDashboard('sarah.miller@nutrifyi.co.za');
+      });
+    }
+  }
+
+  // 2027 New Year Promotional Popup (appears after 6 seconds, once per session)
+  const promoModal = document.getElementById('promoModal');
+  const promoModalCard = document.getElementById('promoModalCard');
+  const promoModalClose = document.getElementById('promoModalClose');
+  const promoModalDismiss = document.getElementById('promoModalDismiss');
+  const promoModalCta = document.getElementById('promoModalCta');
+
+  if (promoModal) {
+    const PROMO_DELAY_MS = 6000;
+    const PROMO_SESSION_KEY = 'nutrifyi_promo_2027_dismissed';
+    let promoLastFocused = null;
+    let promoTimerId = null;
+
+    const isPromoDismissed = () => {
+      try {
+        return window.sessionStorage.getItem(PROMO_SESSION_KEY) === '1';
+      } catch (err) {
+        return false;
+      }
+    };
+
+    const markPromoDismissed = () => {
+      try {
+        window.sessionStorage.setItem(PROMO_SESSION_KEY, '1');
+      } catch (err) {
+        // Ignore storage errors in restricted browsing modes
+      }
+    };
+
+    const isLoginModalOpen = () =>
+      Boolean(loginModal && loginModal.classList.contains('open'));
+
+    const openPromoModal = () => {
+      if (isPromoDismissed() || isLoginModalOpen() || promoModal.classList.contains('open')) {
+        return;
+      }
+      promoLastFocused = document.activeElement;
+      promoModal.classList.add('open');
+      promoModal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open');
+      if (promoModalCard && typeof promoModalCard.focus === 'function') {
+        promoModalCard.focus();
+      }
+    };
+
+    const closePromoModal = (restoreFocus = true) => {
+      markPromoDismissed();
+      if (promoTimerId) {
+        window.clearTimeout(promoTimerId);
+        promoTimerId = null;
+      }
+      if (!promoModal.classList.contains('open')) return;
+      promoModal.classList.remove('open');
+      promoModal.setAttribute('aria-hidden', 'true');
+      if (!isLoginModalOpen()) {
+        document.body.classList.remove('modal-open');
+      }
+      if (restoreFocus && promoLastFocused && typeof promoLastFocused.focus === 'function') {
+        promoLastFocused.focus();
+      }
+    };
+
+    if (!isPromoDismissed()) {
+      promoTimerId = window.setTimeout(openPromoModal, PROMO_DELAY_MS);
+    }
+
+    if (promoModalClose) {
+      promoModalClose.addEventListener('click', () => closePromoModal(true));
+    }
+    if (promoModalDismiss) {
+      promoModalDismiss.addEventListener('click', () => closePromoModal(true));
+    }
+    if (promoModalCta) {
+      promoModalCta.addEventListener('click', () => closePromoModal(false));
+    }
+
+    promoModal.addEventListener('click', (e) => {
+      if (e.target === promoModal) closePromoModal(true);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!promoModal.classList.contains('open')) return;
+      if (e.key === 'Escape') {
+        closePromoModal(true);
+        return;
+      }
+      if (e.key === 'Tab') {
+        const focusable = promoModal.querySelectorAll(
+          'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     });
   }

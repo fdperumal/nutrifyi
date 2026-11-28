@@ -34,7 +34,7 @@
 
       <div class="nav-right">
         <a href="#contact" class="btn btn-outline btn-sm">Get in touch</a>
-        <a href="/dashboard/" class="btn btn-primary btn-sm" id="loginBtn">Log in</a>
+        <a href="/dashboard/" class="btn btn-primary btn-sm" id="loginBtn" data-open-login aria-haspopup="dialog" aria-controls="loginModal">Log in</a>
       </div>
 
       <button type="button" class="mobile-btn" id="mobileMenuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
@@ -48,7 +48,7 @@
       <a href="#how">How it works</a>
       <a href="#employers">For employers</a>
       <a href="#contact">Contact</a>
-      <a href="/dashboard/">Client dashboard</a>
+      <a href="/dashboard/" data-open-login>Client dashboard</a>
     </nav>
   </header>
 
@@ -303,7 +303,7 @@
                 <span>WhatsApp +27 61 533 7941</span><span>→</span>
               </a>
             </div>
-            <p class="contact-footnote">Already a client? <a href="/dashboard/" class="form-status-link">Open your NutriFYI dashboard →</a></p>
+            <p class="contact-footnote">Already a client? <a href="/dashboard/" class="form-status-link" data-open-login>Open your NutriFYI dashboard →</a></p>
           </div>
 
           <div class="contact-form">
@@ -361,6 +361,94 @@
       </div>
     </div>
   </footer>
+
+  <!-- Demo Login Modal (Option A — Clean Editorial Card) -->
+  <div class="login-modal-backdrop" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle" aria-hidden="true">
+    <div class="login-modal-card">
+      <div class="fyi-bar" aria-hidden="true">
+        <div class="badge-slate"></div>
+        <div class="badge-leaf"></div>
+        <div class="badge-sage"></div>
+      </div>
+
+      <button type="button" class="login-modal-close" id="loginModalClose" aria-label="Close login modal">×</button>
+
+      <div class="login-modal-body">
+        <div class="login-modal-head">
+          <img class="login-modal-logo" src="assets/nutrifyi-logo.png" alt="NutriFYI" />
+          <span class="pill-tag pill-tag-compact">Client Portal Demo</span>
+          <h2 id="loginModalTitle">Welcome <em>back.</em></h2>
+          <p>Sign in with the demo email below, or jump straight in to explore the NutriFYI client dashboard.</p>
+        </div>
+
+        <form id="demoLoginForm" novalidate>
+          <div class="login-modal-field">
+            <label for="demoLoginEmail">
+              <span>Email address</span>
+              <span class="login-prefill-hint">Demo pre-filled</span>
+            </label>
+            <input
+              class="login-modal-input"
+              id="demoLoginEmail"
+              name="email"
+              type="email"
+              autocomplete="email"
+              maxlength="254"
+              value="sarah.miller@nutrifyi.co.za"
+              required
+            />
+            <span class="login-modal-error" id="demoLoginError" role="alert" aria-live="polite"></span>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="demoLoginSubmit">Sign in to dashboard →</button>
+        </form>
+
+        <div class="login-modal-divider">or one-click demo access</div>
+
+        <button type="button" class="login-quick-btn" id="demoQuickBtn">
+          <span class="login-quick-left">
+            <img class="login-quick-avatar" src="assets/coaching-portrait.jpg" alt="Sarah Miller" />
+            <span class="login-quick-text">
+              <strong>Try Demo as Sarah Miller</strong>
+              <span>1-on-1 Coaching · Interactive preview</span>
+            </span>
+          </span>
+          <span class="login-quick-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <div class="login-modal-footer">
+          Interactive demo — no password needed. <a href="#contact" id="loginModalContactLink">Not a client yet?</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2027 New Year Promotional Popup (Option C — Deep Forest Editorial Split) -->
+  <div class="promo-modal-backdrop" id="promoModal" role="dialog" aria-modal="true" aria-labelledby="promoModalTitle" aria-hidden="true">
+    <div class="promo-modal-card" id="promoModalCard" tabindex="-1">
+      <button type="button" class="promo-modal-close" id="promoModalClose" aria-label="Close 2027 programme popup">×</button>
+
+      <div class="promo-modal-content">
+        <span class="promo-modal-pill">2027 Programme Intake</span>
+        <h2 id="promoModalTitle">New year. <em>No starting over.</em></h2>
+        <p class="promo-modal-lead">
+          Trade short-lived January resolutions for practical, science-informed 1-on-1 coaching that works with your energy, family, and weekday rhythm.
+        </p>
+
+        <div class="promo-modal-callout">
+          1-on-1 Coaching · Personal guidance, steady accountability, and small steps that last all year.
+        </div>
+
+        <div class="promo-modal-actions">
+          <a href="#contact" class="btn btn-leaf" id="promoModalCta" data-programme="1-on-1 Coaching Programme">Reserve a 2027 chat →</a>
+          <button type="button" class="promo-modal-dismiss" id="promoModalDismiss">Continue browsing</button>
+        </div>
+      </div>
+
+      <div class="promo-modal-media">
+        <img src="assets/food-balanced-lunch.jpg" alt="Fresh balanced whole-food lunch plate" loading="lazy" />
+      </div>
+    </div>
+  </div>
 
   <script src="js/main.js"></script>
 </body>
